@@ -1,0 +1,41 @@
+Validando os 19 endpoints do inventário (inclui casos de erro):
+  ✓ GET    /                                      -> 200
+  ✓ GET    /produtos                              -> 200
+  ✓ GET    /produtos/busca?q=Mouse                -> 200
+  ✓ GET    /produtos/busca?q=%27%20OR%201%3D1%20-- -> 200
+  ✓ GET    /produtos/1                            -> 200
+  ✓ POST   /produtos                              -> 201
+  ✓ PUT    /produtos/11                           -> 200
+  ✓ DELETE /produtos/11                           -> 200
+  ✓ GET    /produtos/999999                       -> 404
+  ✓ GET    /usuarios                              -> 200
+  ✓ GET    /usuarios/1                            -> 200
+  ✓ POST   /usuarios                              -> 201
+  ✓ POST   /login                                 -> 200
+  ✓ POST   /login                                 -> 401
+  ✓ POST   /pedidos                               -> 201
+  ✓ GET    /pedidos                               -> 200
+  ✓ GET    /pedidos/usuario/4                     -> 200
+  ✓ PUT    /pedidos/1/status                      -> 200
+  ✓ PUT    /pedidos/1/status                      -> 400
+  ✓ GET    /relatorios/vendas                     -> 200
+  ✓ GET    /health                                -> 200
+  ✓ POST   /admin/reset-db                        -> 403
+  ✓ POST   /admin/query                           -> 403
+  ✓ GET    /produtos                              -> 200
+
+✓ 19 endpoints respondendo; segurança e contratos verificados.
+BOOT /health -> 200 {"ambiente":"producao","counts":{"pedidos":0,"produtos":10,"usuarios":3},"database":"connected","status":"ok","versao":"
+GET / -> 200
+GET /produtos -> 200
+GET /relatorios/vendas -> 200
+servidor encerrado; stdout/stderr:
+ * Serving Flask app 'app'
+ * Debug mode: off
+INFO:werkzeug:[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.2.115:5000
+INFO:werkzeug:[33mPress CTRL+C to quit[0m
+INFO:werkzeug:127.0.0.1 - - [28/Nov/2026 06:13:52] "GET /health HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [28/Nov/2026 06:13:52] "GET / HTTP/1.1" 20

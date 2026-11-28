@@ -159,13 +159,73 @@ A detecção de **APIs deprecated** é explícita (AP-14): a tabela cobre `Model
 
 ## C) Resultados
 
-_A preencher na Fase 3 (branches `phase/03-projeto-1` a `phase/05-projeto-3`)._
+### Projeto 1 — `code-smells-project` ([relatório](reports/audit-project-1.md) | [log de validação](reports/validation-project-1.log))
+
+**Auditoria:** 17 findings — CRITICAL 5 | HIGH 5 | MEDIUM 4 | LOW 3. Todos os 9 problemas da análise manual foram detectados (1.1–1.9), além de estado global, transação sem rollback e serialização duplicada. APIs deprecated: nenhuma aplicável na stack.
+
+**Antes → depois:**
+
+```
+app.py + controllers.py + models.py + database.py     # 4 arquivos, responsabilidades misturadas
+↓
+app.py (composition root) + config/ + database.py + models/ (3 repositórios)
++ services/ + controllers/ (5) + views/routes.py + middlewares/error_handler.py
+```
+
+**Checklist de validação:**
+
+- Fase 1: linguagem Python ✓ | framework Flask 3.x ✓ | domínio e-commerce ✓ | 4 arquivos/~780 LOC ✓
+- Fase 2: template seguido ✓ | `arquivo:linha` exatos ✓ | ordenado CRITICAL→LOW ✓ | 17 findings (≥5) ✓ | ≥1 CRITICAL/HIGH ✓ | gate `y/n` antes de qualquer escrita ✓
+- Fase 3: MVC ✓ | config sem segredo ✓ | models por domínio ✓ | views separadas ✓ | controllers orquestrando ✓ | erro centralizado ✓ | entry point claro ✓ | boot sem erros ✓ | 19/19 endpoints respondendo ✓
+
+**Mudanças de contrato documentadas:** `/health` sem segredos; usuários sem senha/hash; `/admin/query` desativado (403); `/admin/reset-db` exige token.
+
+### Projetos 2 e 3
+
+_A preencher nos branches `phase/04-projeto-2` e `phase/05-projeto-3`._
 
 ---
 
 ## D) Como Executar
 
-_A preencher na Fase 3._
+### Pré-requisitos
+
+- Claude Code com suporte a Custom Skills (a convenção usada é `.claude/skills/<nome>/SKILL.md`).
+- Python 3.8+ com os requirements de cada projeto; Node.js 18+ e `npm ci` para o projeto 2.
+- Variáveis de ambiente conforme o README de cada projeto (nenhum segredo é necessário para validar em desenvolvimento).
+
+### Ordem sugerida
+
+```bash
+# Projeto 1
+cd code-smells-project
+claude "/refactor-arch"     # responda "y" no gate da Fase 2
+
+# Projeto 2 (skill já copiada para o projeto)
+cd ../ecommerce-api-legacy
+claude "/refactor-arch"
+
+# Projeto 3 (skill já copiada para o projeto)
+cd ../task-manager-api
+claude "/refactor-arch"
+```
+
+O relatório de cada execução é salvo na raiz do repositório em `reports/audit-project-{1,2,3}.md`.
+
+### Como validar
+
+```bash
+# Projeto 1
+cd code-smells-project && python scripts/validate_endpoints.py
+
+# Projeto 2
+cd ecommerce-api-legacy && node scripts/validate-endpoints.js
+
+# Projeto 3
+cd task-manager-api && python scripts/validate_endpoints.py
+```
+
+Cada script imprime o status de todos os endpoints do inventário da Fase 1 e encerra com erro se algum mudar de comportamento de forma não documentada.
 
 ---
 

@@ -62,7 +62,7 @@ class Settings:
 settings = Settings.from_env()
 app.config["SECRET_KEY"] = settings.secret_key
 app.config["DEBUG"] = settings.debug
-CORS(app, origins=settings.cors_origins or None)
+CORS(app, origins=settings.cors_origins)  # lista (pode ser vazia)
 ```
 
 **Antes (Node):** `const config = { dbPass: "senha_super_secreta_prod_123", port: 3000 };`

@@ -180,9 +180,31 @@ app.py (composition root) + config/ + database.py + models/ (3 repositórios)
 
 **Mudanças de contrato documentadas:** `/health` sem segredos; usuários sem senha/hash; `/admin/query` desativado (403); `/admin/reset-db` exige token.
 
-### Projetos 2 e 3
+### Projeto 2 — `ecommerce-api-legacy` ([relatório](reports/audit-project-2.md) | [log de validação](reports/validation-project-2.log))
 
-_A preencher nos branches `phase/04-projeto-2` e `phase/05-projeto-3`._
+**Auditoria:** 12 findings — CRITICAL 3 | HIGH 4 | MEDIUM 3 | LOW 2. Todos os 10 problemas da análise manual foram detectados (2.1–2.10). APIs deprecated: nenhuma aplicável (Express 4.18 + sqlite3 5.x); o catálogo foi consultado e o resultado registrado.
+
+**Antes → depois:**
+
+```
+src/app.js + src/AppManager.js + src/utils.js    # God Class com rotas, DB, pagamento e segredos
+↓
+src/app.js (composition root) + config/ + database/ + models/ (5 repositórios)
++ services/ (checkout, gateway, relatório) + controllers/ (4)
++ views/routes.js + middlewares/ (auth, erro) + errors/ + utils/
+```
+
+**Checklist de validação:**
+
+- Fase 1: linguagem Node.js ✓ | framework Express 4.18.2 ✓ | domínio LMS/checkout ✓ | 3 arquivos/~180 LOC ✓
+- Fase 2: template seguido ✓ | `arquivo:linha` exatos ✓ | ordenado CRITICAL→LOW ✓ | 12 findings (≥5) ✓ | ≥1 CRITICAL/HIGH ✓ | gate `y/n` antes de qualquer escrita ✓
+- Fase 3: MVC ✓ | config sem segredo ✓ | models/repositórios ✓ | views separadas ✓ | controllers orquestrando ✓ | erro centralizado ✓ | entry point claro ✓ | boot sem erros ✓ | 3/3 endpoints originais + `/health` respondendo ✓
+
+**Mudanças de contrato documentadas:** auth por token nas rotas administrativas; cascade na exclusão; novo `/health`.
+
+### Projeto 3
+
+_A preencher no branch `phase/05-projeto-3`._
 
 ---
 

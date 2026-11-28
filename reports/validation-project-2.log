@@ -1,0 +1,18 @@
+Validando os 4 endpoints do inventário (inclui casos de erro):
+  ✓ GET  /health -> 200
+  ✓ GET  / -> 200
+  ✓ POST /api/checkout -> 200 (matrícula criada)
+  ✓ POST /api/checkout (cartão recusado) -> 400
+  ✓ POST /api/checkout (body inválido) -> 400
+  ✓ POST /api/checkout (curso inexistente) -> 404
+  ✓ GET  /api/admin/financial-report (sem token) -> 403
+  ✓ GET  /api/admin/financial-report (com token) -> 200
+  ✓ relatório agregado mantém alunos e receita sem N+1
+  ✓ DELETE /api/users/1 (sem token) -> 403
+  ✓ DELETE /api/users/1 (com token) -> 200
+  ✓ relatório continua respondendo após exclusão em cascata
+  ✓ cartão completo não aparece nos logs
+  ✓ segredos não aparecem nos logs
+  ✓ log registra apenas os últimos 4 dígitos
+
+✓ 4 endpoints respondendo; segurança e contratos verificados.

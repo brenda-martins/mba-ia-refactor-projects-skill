@@ -99,7 +99,61 @@ A análise manual mostrou que os mesmos anti-patterns aparecem com sintaxes dife
 
 ## B) Construção da Skill
 
-_A preencher na Fase 2 (branch `phase/02-skill`)._
+A skill vive em [`code-smells-project/.claude/skills/refactor-arch/`](code-smells-project/.claude/skills/refactor-arch/) e foi copiada integralmente para os outros dois projetos na Fase 3. Ela segue o formato de Custom Skills do Claude Code: `SKILL.md` com frontmatter (`name`, `description`) + arquivos Markdown de referência carregados sob demanda.
+
+### Decisões de design
+
+**`SKILL.md` como orquestrador, não como enciclopédia.** Ele contém apenas as regras absolutas, os três estados do fluxo (analisar → auditar → refatorar), o gate de confirmação e o índice das referências. Isso mantém o prompt principal curto e previsível; o conhecimento de domínio fica nos arquivos de referência e é lido no momento certo (progressive disclosure).
+
+**Fases com fronteiras explícitas:**
+
+| Fase | Entrada | Saída | Restrição |
+|------|---------|-------|-----------|
+| 1 — Análise | raiz do projeto | resumo padronizado + inventário de endpoints | somente leitura |
+| 2 — Auditoria | inventário + catálogo | relatório com severidade/linha + pergunta `y/n` | **nenhuma escrita antes do `y`**; o relatório é salvo só após confirmação |
+| 3 — Refatoração | relatório confirmado | estrutura MVC + validação de boot/endpoints | não altera contrato público salvo por correção de segurança documentada |
+
+O gate da Fase 2 está no fim do `SKILL.md` e no template de relatório: a skill para, imprime `Proceed with refactoring (Phase 3)? [y/n]` e não toca em arquivos até receber `y`.
+
+**Arquivos de referência (5 áreas obrigatórias):**
+
+| Arquivo | Área coberta | Conteúdo resumido |
+|---------|--------------|-------------------|
+| `references/project-analysis.md` | Análise de projeto | Heurísticas por manifesto/import para linguagem, framework, versão, dependências, banco/tabelas e domínio; classificação da arquitetura; contagem de LOC; template do resumo da Fase 1. |
+| `references/anti-patterns.md` | Catálogo | 19 anti-patterns (5 CRITICAL, 5 HIGH, 6 MEDIUM, 3 LOW) com sinais acionáveis, método de confirmação, impacto e ID do playbook; tabela de APIs deprecated e substitutos modernos. |
+| `references/audit-report-template.md` | Template de relatório | Formato fixo do `ARCHITECTURE AUDIT REPORT`, regras de ordenação, evidência literal, contagem consistente e gate de confirmação. |
+| `references/architecture-guidelines.md` | Guidelines de arquitetura | Responsabilidades de Config/Models/Services/Controllers/Views/Middlewares/Entry point, regra de dependência, estruturas alvo por stack, checklist de preservação de endpoints e baseline de segurança. |
+| `references/refactor-playbook.md` | Playbook | 17 transformações (P-01…P-17) com código antes/depois em Python e Node, incluindo SQL parametrizado, split de God Module, N+1 → JOIN, KDF de senha, error handler, validação, transação e APIs deprecated. |
+
+### Anti-patterns incluídos e por quê
+
+Escolhi os padrões que apareceram na análise manual **e** que são detectáveis por sinal textual, não por adivinhação:
+
+- **CRITICAL:** God Module (AP-01), segredos hardcoded (AP-02), injeção de SQL (AP-03), endpoint admin/debug sem proteção (AP-04), dado sensível em log/resposta (AP-05). São os que podem causar dano imediato e por isso lideram o relatório.
+- **HIGH:** hash fraco/plaintext (AP-06), controller gordo (AP-07), estado global (AP-08), acoplamento sem DI (AP-09), debug/CORS irrestrito (AP-10). Correspondem às violações de MVC/SOLID que impedem testes.
+- **MEDIUM:** N+1 (AP-11), validação duplicada/ausente (AP-12), transação/integridade (AP-13), APIs deprecated (AP-14), erro amplo (AP-15), serialização duplicada (AP-16). São achados que aparecem mesmo em projetos já parcialmente organizados (caso do projeto 3).
+- **LOW:** magic numbers (AP-17), nomenclatura (AP-18), log rudimentar/imports mortos (AP-19). Garante que o relatório tenha findings mesmo em código relativamente limpo.
+
+A detecção de **APIs deprecated** é explícita (AP-14): a tabela cobre `Model.query.get()` → `db.session.get()`, `datetime.utcnow()` → `datetime.now(timezone.utc)`, `flask.ext.*`/`werkzeug.contrib.*`, `express.bodyParser()` → `express.json()`, `res.send(status, body)` → `res.status(status).send(body)`, `new Buffer()` → `Buffer.from()`, `crypto.createCipher()` → `createCipheriv()`, pacote `request` → `fetch`, e MD5/SHA1 → KDF. A severidade sobe para HIGH quando a API já foi removida na versão declarada no manifesto.
+
+### Como garanti o agnosticismo tecnológico
+
+1. **Detecção por sinal, não por nome de arquivo:** as heurísticas usam manifestos (`requirements.txt`, `package.json`, `go.mod`, `pom.xml`, `Gemfile`, `Cargo.toml`) e imports, com tabela de equivalências. Nenhuma regra diz "abra `models.py`".
+2. **Catálogo com tradução conceitual:** cada anti-pattern descreve a responsabilidade errada (ex.: "query dentro de loop"), com exemplos em Python e Node. O agente aplica o equivalente idiomático da stack.
+3. **MVC como responsabilidade, não como pasta fixa:** as guidelines aceitam `views/` ou `routes/`, `controllers.py` ou `*Controller.js`, e definem a regra de dependência. A estrutura sugerida é adaptável ao framework detectado.
+4. **Playbook bilingue:** cada transformação relevante traz versão Python/Flask e Node/Express (ex.: P-01, P-02, P-06, P-08, P-10, P-11).
+5. **Validação guiada pelo inventário:** a checagem usa os endpoints descobertos na Fase 1, então funciona para qualquer framework HTTP.
+
+### Desafios encontrados e soluções
+
+| Desafio | Solução adotada |
+|---------|-----------------|
+| Evitar que a skill altere código antes da confirmação (a própria escrita do relatório é uma modificação). | A Fase 2 **imprime** o relatório, faz o gate e só depois grava `reports/audit-project-N.md`. |
+| Relatórios com linhas inventadas pelo modelo. | O catálogo exige leitura do trecho ao redor do sinal e citação literal no campo `Signal`. |
+| Mesmo anti-pattern aparecer 20 vezes e inflar o relatório. | Regra de agrupamento: um finding por (anti-pattern, arquivo), com intervalo `início-fim`. |
+| Projetos parcialmente organizados (projeto 3) não terem "monolito" óbvio. | AP-07 e AP-16 detectam lógica de domínio dentro de rotas e serialização duplicada mesmo com pastas corretas. |
+| Refatoração quebrar compatibilidade de API. | Inventário de endpoints na Fase 1 + comparação de método/status/chaves na validação; exceções de segurança são listadas explicitamente. |
+| Skill "acoplada" ao projeto onde foi criada. | SKILL.md usa linguagem genérica e nunca menciona nomes dos projetos; a cópia para os outros projetos é byte a byte idêntica. |
 
 ---
 

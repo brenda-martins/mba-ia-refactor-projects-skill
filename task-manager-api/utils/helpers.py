@@ -1,116 +1,79 @@
-from datetime import datetime
+"""Funções puras de apoio (sem dependência de Flask)."""
+
 import re
-import os
-import json
-import sys
-import math
-import hashlib
+
+from errors.api_error import ApiError
+from utils.constants import MAX_TITLE_LENGTH, MIN_PRIORITY, MIN_TITLE_LENGTH, MAX_PRIORITY, VALID_STATUSES
+from utils.time import parse_date as parse_date_value
+
 
 def format_date(date_obj):
-    if date_obj:
-        return str(date_obj)
-    return None
+    return str(date_obj) if date_obj else None
+
 
 def calculate_percentage(part, total):
-    if total == 0:
-        return 0
-    return round((part / total) * 100, 2)
+    return round((part / total) * 100, 2) if total else 0
+
 
 def validate_email(email):
+    return bool(re.match(r"^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$", email or ""))
 
-    if re.match(r'^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$', email):
-        return True
-    return False
 
-def sanitize_string(s):
+def sanitize_string(value):
+    return value.strip() if value else value
 
-    if s:
-        return s.strip()
-    return s
 
-def generate_id():
+def parse_date(value):
+    return parse_date_value(value)
 
-    import uuid
-    return str(uuid.uuid4())
-
-def log_action(action, details=None):
-
-    timestamp = datetime.utcnow()
-    print(f"[{timestamp}] ACTION: {action}")
-    if details:
-        print(f"  DETAILS: {details}")
-
-def parse_date(date_string):
-    try:
-        return datetime.strptime(date_string, '%Y-%m-%d')
-    except:
-        try:
-            return datetime.strptime(date_string, '%d/%m/%Y')
-        except:
-            return None
 
 def is_valid_color(color):
-    if color and len(color) == 7 and color[0] == '#':
-        return True
-    return False
+    return bool(color and len(color) == 7 and color.startswith("#"))
 
-def process_task_data(data, existing_task=None):
+
+def process_task_data(payload, existing=None):
+    """Validação única para criação e atualização de tarefa."""
+    if not isinstance(payload, dict):
+        raise ApiError("Dados inválidos")
     result = {}
+    base = existing or {}
 
-    if 'title' in data:
-        title = data['title']
-        if title:
-            title = title.strip()
-            if len(title) >= 3 and len(title) <= 200:
-                result['title'] = title
-            else:
-                return None, 'Título deve ter entre 3 e 200 caracteres'
-        else:
-            return None, 'Título não pode ser vazio'
+    if "title" in payload or existing is None:
+        title = sanitize_string(payload.get("title"))
+        if not title or not MIN_TITLE_LENGTH <= len(title) <= MAX_TITLE_LENGTH:
+            raise ApiError(f"Título deve ter entre {MIN_TITLE_LENGTH} e {MAX_TITLE_LENGTH} caracteres")
+        result["title"] = title
 
-    if 'description' in data:
-        result['description'] = data['description']
+    if "description" in payload:
+        result["description"] = payload.get("description") or ""
 
-    if 'status' in data:
-        valid_statuses = ['pending', 'in_progress', 'done', 'cancelled']
-        if data['status'] in valid_statuses:
-            result['status'] = data['status']
-        else:
-            return None, 'Status inválido'
+    if "status" in payload:
+        if payload["status"] not in VALID_STATUSES:
+            raise ApiError("Status inválido")
+        result["status"] = payload["status"]
 
-    if 'priority' in data:
+    if "priority" in payload:
         try:
-            p = int(data['priority'])
-            if p >= 1 and p <= 5:
-                result['priority'] = p
-            else:
-                return None, 'Prioridade deve ser entre 1 e 5'
-        except:
-            return None, 'Prioridade inválida'
+            priority = int(payload["priority"])
+        except (TypeError, ValueError):
+            raise ApiError("Prioridade inválida")
+        if not MIN_PRIORITY <= priority <= MAX_PRIORITY:
+            raise ApiError(f"Prioridade deve ser entre {MIN_PRIORITY} e {MAX_PRIORITY}")
+        result["priority"] = priority
 
-    if 'due_date' in data:
-        if data['due_date']:
-            parsed = parse_date(data['due_date'])
-            if parsed:
-                result['due_date'] = parsed
-            else:
-                return None, 'Data inválida'
-        else:
-            result['due_date'] = None
+    if "due_date" in payload:
+        parsed = parse_date_value(payload["due_date"])
+        if payload["due_date"] and not parsed:
+            raise ApiError("Data inválida")
+        result["due_date"] = parsed
 
-    if 'tags' in data:
-        tags = data['tags']
-        if type(tags) == list:
-            result['tags'] = ','.join(tags)
-        else:
-            result['tags'] = tags
+    if "tags" in payload:
+        tags = payload["tags"]
+        result["tags"] = ",".join(tags) if isinstance(tags, list) else tags
 
-    return result, None
-
-VALID_STATUSES = ['pending', 'in_progress', 'done', 'cancelled']
-VALID_ROLES = ['user', 'admin', 'manager']
-MAX_TITLE_LENGTH = 200
-MIN_TITLE_LENGTH = 3
-MIN_PASSWORD_LENGTH = 4
-DEFAULT_PRIORITY = 3
-DEFAULT_COLOR = '#000000'
+    for campo in ("user_id", "category_id"):
+        if campo in payload:
+            result[campo] = payload[campo]
+        elif existing is None:
+            result[campo] = None
+    return {**{k: base.get(k) for k in ("user_id", "category_id") if k in base}, **result}

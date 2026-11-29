@@ -1,0 +1,46 @@
+Seed concluído com sucesso!
+  3 usuários
+  4 categorias
+  10 tasks
+Validando os 22 endpoints do inventário (inclui casos de erro):
+  ✓ GET    /                                    -> 200
+  ✓ GET    /health                              -> 200
+  ✓ GET    /users                               -> 200
+  ✓ POST   /login                               -> 200
+  ✓ POST   /login                               -> 200
+  ✓ token assinado é verificável (fake token removido)
+  ✓ POST   /login                               -> 401
+  ✓ POST   /users                               -> 201
+  ✓ GET    /users/4                             -> 200
+  ✓ GET    /users/4/tasks                       -> 200
+  ✓ PUT    /users/4                             -> 200
+  ✓ GET    /tasks                               -> 200
+  ✓ GET    /tasks/1                             -> 200
+  ✓ GET    /tasks/search?q=autenticacao         -> 200
+  ✓ GET    /tasks/search?status=pending&priority=1 -> 200
+  ✓ GET    /tasks/stats                         -> 200
+  ✓ POST   /tasks                               -> 201
+  ✓ PUT    /tasks/11                            -> 200
+  ✓ POST   /tasks                               -> 400
+  ✓ POST   /tasks                               -> 400
+  ✓ GET    /tasks/999999                        -> 404
+  ✓ GET    /reports/summary                     -> 200
+  ✓ GET    /reports/user/1                      -> 200
+  ✓ GET    /reports/user/999999                 -> 404
+  ✓ GET    /categories                          -> 200
+  ✓ POST   /categories                          -> 201
+  ✓ PUT    /categories/5                        -> 200
+  ✓ DELETE /categories/5                        -> 200
+  ✓ DELETE /tasks/11                            -> 200
+  ✓ DELETE /users/4                             -> 200
+  ✓ GET    /users                               -> 200
+  ✓ nenhuma API deprecated/segredo legado no código
+
+Validando boot real do servidor:
+  ✓ boot real: GET /health -> 200
+  ✓ boot real: GET /                    -> 200
+  ✓ boot real: GET /tasks               -> 200
+  ✓ boot real: GET /categories          -> 200
+  ✓ boot real: GET /reports/summary     -> 200
+
+✓ 22 endpoints respondendo; segurança, tokens, contratos e boot verificados.

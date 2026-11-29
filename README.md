@@ -202,9 +202,28 @@ src/app.js (composition root) + config/ + database/ + models/ (5 repositórios)
 
 **Mudanças de contrato documentadas:** auth por token nas rotas administrativas; cascade na exclusão; novo `/health`.
 
-### Projeto 3
+### Projeto 3 — `task-manager-api` ([relatório](reports/audit-project-3.md) | [log de validação](reports/validation-project-3.log))
 
-_A preencher no branch `phase/05-projeto-3`._
+**Auditoria:** 15 findings — CRITICAL 2 | HIGH 4 | MEDIUM 5 | LOW 4. Todos os 10 problemas da análise manual foram detectados (3.1–3.10), além de token fake, integridade referencial de categorias e serialização inconsistente. Diferente dos outros projetos, aqui a detecção de APIs deprecated foi decisiva: `Model.query.get()` (12 ocorrências) e `datetime.utcnow()`.
+
+**Antes → depois:**
+
+```
+app.py + routes/ (3 arquivos com regra de negócio) + services/ vazios
+↓
+app.py (composition root) + config/ + controllers/ (3)
++ services/ (task, user, report, category, notification)
++ models/ (entidades) + routes/ (views finas) + middlewares/ + errors/ + utils/
+```
+
+**Checklist de validação:**
+
+- Fase 1: linguagem Python ✓ | framework Flask 3.x / Flask-SQLAlchemy 3.1.1 ✓ | domínio Task Manager ✓ | 12 arquivos/~1.300 LOC ✓
+- Fase 2: template seguido ✓ | `arquivo:linha` exatos ✓ | ordenado CRITICAL→LOW ✓ | 15 findings (≥5) ✓ | ≥1 CRITICAL/HIGH ✓ | gate `y/n` antes de qualquer escrita ✓
+- Fase 3: MVC real (não apenas pastas) ✓ | config sem segredo ✓ | services com regras de negócio ✓ | controllers orquestrando ✓ | rotas finas ✓ | erro centralizado ✓ | boot sem erros ✓ | 22/22 endpoints respondendo ✓
+- APIs deprecated removidas: `Model.query.get()` → `db.session.get()` ✓ | `datetime.utcnow()` → `utils/time.py` ✓ | MD5 → scrypt ✓ | token fake → token assinado ✓
+
+**Mudanças de contrato documentadas:** usuários sem senha/hash; token assinado no login; coluna `password_hash` (seed precisa ser recriado em bancos antigos); exclusão de categoria desassocia tarefas.
 
 ---
 
@@ -243,7 +262,7 @@ cd code-smells-project && python scripts/validate_endpoints.py
 # Projeto 2
 cd ecommerce-api-legacy && node scripts/validate-endpoints.js
 
-# Projeto 3
+# Projeto 3 (roda o seed em um banco temporário antes de validar)
 cd task-manager-api && python scripts/validate_endpoints.py
 ```
 
@@ -253,10 +272,12 @@ Cada script imprime o status de todos os endpoints do inventário da Fase 1 e en
 
 ## Histórico de Pull Requests
 
-| PR | Branch | Conteúdo |
-|----|--------|----------|
-| 1 | `phase/01-analise-manual` | Análise manual dos 3 projetos (seção A). |
-| 2 | `phase/02-skill` | Criação da skill e dos arquivos de referência (seção B). |
-| 3 | `phase/03-projeto-1` | Execução da skill no projeto 1 + relatório + refatoração. |
-| 4 | `phase/04-projeto-2` | Execução da skill no projeto 2 + relatório + refatoração. |
-| 5 | `phase/05-projeto-3` | Execução da skill no projeto 3 + relatório + documentação final. |
+Cada branch foi publicado em `origin`. Como `gh`/token não estão disponíveis neste ambiente, os PRs são abertos pelos links de comparação abaixo (em ordem, para que cada PR tenha o anterior como base).
+
+| PR | Branch | Conteúdo | Link |
+|----|--------|----------|------|
+| 1 | `phase/01-analise-manual` | Análise manual dos 3 projetos (seção A). | [abrir](https://github.com/brenda-martins/mba-ia-refactor-projects-skill/pull/new/phase/01-analise-manual) |
+| 2 | `phase/02-skill` | Criação da skill e dos arquivos de referência (seção B). | [abrir](https://github.com/brenda-martins/mba-ia-refactor-projects-skill/pull/new/phase/02-skill) |
+| 3 | `phase/03-projeto-1` | Execução da skill no projeto 1 + relatório + refatoração. | [abrir](https://github.com/brenda-martins/mba-ia-refactor-projects-skill/pull/new/phase/03-projeto-1) |
+| 4 | `phase/04-projeto-2` | Execução da skill no projeto 2 + relatório + refatoração. | [abrir](https://github.com/brenda-martins/mba-ia-refactor-projects-skill/pull/new/phase/04-projeto-2) |
+| 5 | `phase/05-projeto-3` | Execução da skill no projeto 3 + relatório + documentação final. | [abrir](https://github.com/brenda-martins/mba-ia-refactor-projects-skill/pull/new/phase/05-projeto-3) |

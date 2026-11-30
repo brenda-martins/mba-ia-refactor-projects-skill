@@ -10,7 +10,7 @@ Este repositório contém a entrega do desafio de criação da skill **`refactor
 - [B) Construção da Skill](#b-construção-da-skill)
 - [C) Resultados](#c-resultados)
 - [D) Como Executar](#d-como-executar)
-- [Histórico de Pull Requests](#histórico-de-pull-requests)
+- [Histórico de fases e PRs](#histórico-de-fases-e-prs)
 
 ---
 
@@ -270,9 +270,9 @@ Cada script imprime o status de todos os endpoints do inventário da Fase 1 e en
 
 ---
 
-## Histórico de Pull Requests
+## Histórico de fases e PRs
 
-Cada branch foi publicado em `origin`. Como `gh`/token não estão disponíveis neste ambiente, os PRs são abertos pelos links de comparação abaixo (em ordem, para que cada PR tenha o anterior como base).
+Cada fase foi desenvolvida em uma branch publicada em `origin`, na ordem abaixo. Como este repositório é um fork e o merge das PRs não foi possível, o conteúdo integrado foi publicado **diretamente em `main` por fast-forward** a partir de `phase/05-projeto-3`; os links de comparação são mantidos apenas como registro do ponto em que cada fase ficou pronta.
 
 | PR | Branch | Conteúdo | Link |
 |----|--------|----------|------|
